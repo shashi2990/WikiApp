@@ -1,5 +1,3 @@
-# tests/test_wikipedia.py
-
 import time
 import pytest
 from driver.appium_server import start_appium_server, stop_appium_server
@@ -11,37 +9,35 @@ from pages.settings_page import SettingsPage
 
 @pytest.fixture(scope="function")
 def setup():
-    """Start Appium server and driver."""
-    appium_server = start_appium_server()
-    driver = DriverFactory.get_driver()
-    yield driver
-    driver.quit()
-    stop_appium_server(appium_server)
+    server = start_appium_server()
+    driver = None
+    try:
+        driver = DriverFactory.get_driver()
+        yield driver
+    finally:
+        try:
+            if driver is not None:
+                driver.quit()
+        finally:
+            stop_appium_server(server)
 
 
 def test_home_page_navigation(setup):
-    driver = setup
-    home_page = HomePage(driver)
-
-    home_page.scroll_and_click_icons()
+    page = HomePage(setup)
+    page.scroll_and_click_icons()
     time.sleep(5)
-    home_page.scroll_back_up()
+    page.scroll_back_up()
     time.sleep(2)
 
 
 def test_search_functionality(setup):
-    driver = setup
-    search_page = SearchPage(driver)
-
-    search_page.search_for_text("New York")
+    page = SearchPage(setup)
+    page.search_for_text("New York")
     time.sleep(5)
-    search_page.clear_search()
+    page.clear_search()
     time.sleep(2)
 
 
 def test_settings_toggle(setup):
-    driver = setup
-    settings_page = SettingsPage(driver)
-
-    settings_page.toggle_switches()
+    SettingsPage(setup).toggle_switches()
     time.sleep(5)
