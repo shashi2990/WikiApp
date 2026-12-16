@@ -30,12 +30,11 @@ def test_home_page_navigation(setup):
     time.sleep(2)
 
 
-def test_search_functionality(setup):
+@pytest.mark.parametrize("query", ["New York", "Python", "São Paulo"])
+def test_search_functionality(setup, query):
     page = SearchPage(setup)
-    page.search_for_text("New York")
-    time.sleep(5)
+    page.search_for_text(query)
     page.clear_search()
-    time.sleep(2)
 
 
 def test_settings_toggle(setup):
