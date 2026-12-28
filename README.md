@@ -80,3 +80,13 @@ Upgrades pip and installs the dependencies listed in the requirement.txt file us
 
 - The CI/CD workflow will now be automatically triggered to run on every push or pull request to the master branch of the repository.
 
+
+## Appium server lifecycle checks
+
+The fixture starts its own loopback-only Appium server on port 4723. Stop any external server occupying that port before running device tests. Startup waits up to 30 seconds for a valid ready response and stops its child process if startup fails.
+
+Run the process-orchestration regressions without Appium or a mobile device:
+
+    python -m unittest discover -s offline_tests -v
+
+The checks mock the process, readiness endpoint and clock; they do not certify live Android or Appium compatibility.
